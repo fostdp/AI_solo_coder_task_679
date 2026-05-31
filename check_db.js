@@ -1,0 +1,12 @@
+const Database = require('better-sqlite3');
+const db = new Database('./escapement.db');
+console.log('Tables:', db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all());
+console.log('\nhydraulic_params schema:');
+console.log(db.prepare("PRAGMA table_info(hydraulic_params)").all());
+console.log('\nhydraulic_params data:');
+console.log(db.prepare("SELECT * FROM hydraulic_params").all());
+console.log('\ntiming_snapshots schema:');
+console.log(db.prepare("PRAGMA table_info(timing_snapshots)").all());
+console.log('\ntiming_snapshots data:');
+console.log(db.prepare("SELECT * FROM timing_snapshots LIMIT 5").all());
+db.close();

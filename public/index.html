@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>古代水运仪象台擒纵模拟</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>古代水运仪象台擒纵模拟</h1>
+            <p class="subtitle">北宋·苏颂 · 天文计时仪器</p>
+        </header>
+
+        <div class="main-content">
+            <div class="canvas-container">
+                <canvas id="simulationCanvas" width="900" height="700"></canvas>
+                <div class="chart-container">
+                    <h3>📈 日误差实时曲线</h3>
+                    <canvas id="errorChartCanvas" width="880" height="180"></canvas>
+                    <div class="chart-legend">
+                        <span class="legend-item"><span class="legend-color" style="background:#4CAF50"></span>总日误差</span>
+                        <span class="legend-item"><span class="legend-color" style="background:#FF9800"></span>回差误差</span>
+                        <span class="legend-item"><span class="legend-color" style="background:#2196F3"></span>水力误差</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="control-panel">
+                <div class="control-group">
+                    <h3>水力参数</h3>
+                    <div class="slider-control">
+                        <label for="flowRate">漏壶流量: <span id="flowRateValue">0.005</span> m³/s</label>
+                        <input type="range" id="flowRate" min="0.001" max="0.02" step="0.001" value="0.005">
+                    </div>
+                    <div class="slider-control">
+                        <label for="forkAngle">擒纵叉角度: <span id="forkAngleValue">45</span>°</label>
+                        <input type="range" id="forkAngle" min="5" max="85" step="1" value="45">
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3>结构参数</h3>
+                    <div class="slider-control">
+                        <label for="wheelRadius">枢轮半径: <span id="wheelRadiusValue">1.5</span> m</label>
+                        <input type="range" id="wheelRadius" min="0.5" max="3" step="0.1" value="1.5">
+                    </div>
+                    <div class="slider-control">
+                        <label for="vesselCount">受水壶数: <span id="vesselCountValue">36</span></label>
+                        <input type="range" id="vesselCount" min="12" max="72" step="1" value="36">
+                    </div>
+                    <div class="slider-control">
+                        <label for="backlash">啮合间隙: <span id="backlashValue">0.5</span>°</label>
+                        <input type="range" id="backlash" min="0" max="5" step="0.1" value="0.5">
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3>模拟控制</h3>
+                    <div class="button-row">
+                        <button id="startBtn" class="btn btn-primary">开始</button>
+                        <button id="pauseBtn" class="btn btn-secondary">暂停</button>
+                        <button id="resetBtn" class="btn btn-danger">重置</button>
+                    </div>
+                    <div class="button-row">
+                        <button id="saveParamsBtn" class="btn btn-info">保存参数</button>
+                        <button id="saveSnapshotBtn" class="btn btn-success">保存快照</button>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3>实时数据</h3>
+                    <div class="data-display">
+                        <div class="data-item">
+                            <span class="data-label">枢轮转速:</span>
+                            <span class="data-value" id="wheelSpeed">0.00</span>
+                            <span class="data-unit">RPM</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">Tick间隔:</span>
+                            <span class="data-value" id="tickInterval">0.00</span>
+                            <span class="data-unit">ms</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">计时误差:</span>
+                            <span class="data-value" id="timingError">0.00</span>
+                            <span class="data-unit">ms</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">日误差:</span>
+                            <span class="data-value" id="dailyError">0.0</span>
+                            <span class="data-unit">s/day</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">回差误差:</span>
+                            <span class="data-value" id="backlashError">0.00</span>
+                            <span class="data-unit">ms</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">水力误差:</span>
+                            <span class="data-value" id="hydraulicError">0.00</span>
+                            <span class="data-unit">ms</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">漏壶水位:</span>
+                            <span class="data-value" id="clepsydraLevel">2.000</span>
+                            <span class="data-unit">m</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">实际流量:</span>
+                            <span class="data-value" id="actualFlowRate">0.000000</span>
+                            <span class="data-unit">m³/s</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">力矩:</span>
+                            <span class="data-value" id="torque">0.00</span>
+                            <span class="data-unit">N·m</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">总水量:</span>
+                            <span class="data-value" id="waterLevel">0.00</span>
+                            <span class="data-unit">m³</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">各壶水位:</span>
+                            <span class="data-value" id="vesselLevels">--</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">模拟时间:</span>
+                            <span class="data-value" id="simTime">0.00</span>
+                            <span class="data-unit">s</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="data-label">状态:</span>
+                            <span class="data-value" id="status">正常</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3>历史快照</h3>
+                    <div class="snapshot-list" id="snapshotList">
+                        <p class="empty">暂无快照</p>
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3>🏛️ 古代计时器知识库</h3>
+                    <div class="timer-filter">
+                        <select id="timerDynastyFilter">
+                            <option value="">全部朝代</option>
+                            <option value="周代">周代</option>
+                            <option value="东汉">东汉</option>
+                            <option value="唐代">唐代</option>
+                            <option value="北宋">北宋</option>
+                            <option value="元代">元代</option>
+                        </select>
+                        <button id="analyzePrecisionBtn" class="btn btn-small">精度分析</button>
+                    </div>
+                    <div class="ancient-timers-list" id="ancientTimersList">
+                        <p class="empty">加载中...</p>
+                    </div>
+                </div>
+
+                <div class="control-group" id="precisionPanel" style="display:none;">
+                    <h3>📊 精度分析结果</h3>
+                    <div id="precisionResults">
+                        <p class="empty">点击"精度分析"按钮开始分析</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-panel">
+            <div class="info-item">
+                <h4>水运仪象台</h4>
+                <p>北宋苏颂于1088年设计建造，是世界上最古老的天文钟之一，集天文观测、星象演示和自动计时于一体。</p>
+            </div>
+            <div class="info-item">
+                <h4>擒纵机构</h4>
+                <p>通过枢轮、擒纵叉和受水壶的配合，实现间歇运动，将水力转化为等时旋转，是现代钟表擒纵器的先驱。</p>
+            </div>
+            <div class="info-item">
+                <h4>计时原理</h4>
+                <p>漏壶匀速注水，受水壶逐个充水，达到重量阈值时触发擒纵机构释放枢轮转一格，实现"一斛一齿"的等时运动。</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
